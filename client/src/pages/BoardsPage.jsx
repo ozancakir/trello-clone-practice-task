@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import Header from '../components/Header.jsx';
 import * as boardsApi from '../api/boards.js';
 
-const PRESET_COLORS = ['#0079bf', '#d29034', '#519839', '#b04632', '#89609e', '#cd5a91'];
+const PRESET_COLORS = ['#6366f1', '#22d3ee', '#34d399', '#f87171', '#a78bfa', '#fb923c'];
 
 export default function BoardsPage() {
   const [boards, setBoards] = useState([]);
@@ -57,15 +57,15 @@ export default function BoardsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-surface-base glow-bg">
       <Header />
-      <main className="pt-12">
+      <main className="pt-12 relative z-10">
         <div className="max-w-5xl mx-auto px-4 py-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">Your Boards</h1>
+          <h1 className="font-display text-2xl font-bold text-gradient mb-6">Your Boards</h1>
 
           {loading ? (
             <div className="flex justify-center py-12">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-neon-indigo" />
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -73,14 +73,27 @@ export default function BoardsPage() {
                 <div
                   key={board.id}
                   onClick={() => navigate(`/boards/${board.id}`)}
-                  className="relative group rounded-lg h-28 p-4 cursor-pointer shadow-sm hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-                  style={{ backgroundColor: board.color || '#0079bf' }}
+                  className="relative group rounded-xl h-36 p-4 cursor-pointer border border-edge transition-all hover:border-edge-hover hover:shadow-card-hover hover:-translate-y-0.5"
+                  style={{ backgroundColor: board.color || '#6366f1' }}
                 >
-                  <h3 className="text-white font-bold text-base truncate pr-6">{board.title}</h3>
+                  <h3 className="text-white font-bold text-base truncate pr-6 drop-shadow">{board.title}</h3>
+
+                  {board.stats && (
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-white/70 text-xs">
+                      <span>{board.stats.listCount} lists</span>
+                      <span>{board.stats.totalCards} cards</span>
+                      {board.stats.overdue > 0 && (
+                        <span className="text-neon-red font-medium">{board.stats.overdue} overdue</span>
+                      )}
+                      {board.stats.dueSoon > 0 && (
+                        <span className="text-neon-yellow font-medium">{board.stats.dueSoon} due soon</span>
+                      )}
+                    </div>
+                  )}
 
                   <button
                     onClick={(e) => handleDeleteBoard(e, board.id, board.title)}
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 bg-black/20 hover:bg-black/40 text-white rounded p-1.5 transition-all"
+                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 bg-black/30 hover:bg-black/50 text-white rounded-lg p-1.5 transition-all"
                     title="Delete board"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -95,9 +108,8 @@ export default function BoardsPage() {
                 </div>
               ))}
 
-              {/* Create new board */}
               {showForm ? (
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                <div className="bg-surface border border-edge-strong rounded-xl p-4">
                   <form onSubmit={handleCreateBoard}>
                     <input
                       type="text"
@@ -105,7 +117,7 @@ export default function BoardsPage() {
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
                       autoFocus
-                      className="w-full border border-gray-300 rounded px-3 py-2 text-sm mb-3 outline-none focus:border-blue-400"
+                      className="w-full themed-input mb-3"
                     />
 
                     <div className="flex gap-2 mb-3">
@@ -114,10 +126,10 @@ export default function BoardsPage() {
                           key={color}
                           type="button"
                           onClick={() => setNewColor(color)}
-                          className={`w-8 h-8 rounded transition-transform ${
+                          className={`w-8 h-8 rounded-lg transition-all ${
                             newColor === color
-                              ? 'ring-2 ring-offset-2 ring-gray-600 scale-110'
-                              : 'hover:scale-105'
+                              ? 'ring-2 ring-offset-2 ring-offset-surface ring-content-muted scale-110'
+                              : 'hover:scale-105 opacity-70 hover:opacity-100'
                           }`}
                           style={{ backgroundColor: color }}
                         />
@@ -127,7 +139,7 @@ export default function BoardsPage() {
                     <div className="flex gap-2">
                       <button
                         type="submit"
-                        className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm font-medium hover:bg-blue-700 transition-colors"
+                        className="bg-gradient-to-r from-neon-indigo to-neon-cyan text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:shadow-neon transition-all"
                       >
                         Create
                       </button>
@@ -137,7 +149,7 @@ export default function BoardsPage() {
                           setShowForm(false);
                           setNewTitle('');
                         }}
-                        className="text-gray-500 hover:text-gray-700 px-2 text-sm"
+                        className="text-content-muted hover:text-content-secondary px-2 text-sm transition-colors"
                       >
                         Cancel
                       </button>
@@ -147,9 +159,9 @@ export default function BoardsPage() {
               ) : (
                 <div
                   onClick={() => setShowForm(true)}
-                  className="bg-gray-200 hover:bg-gray-300 rounded-lg h-28 p-4 cursor-pointer transition-colors flex items-center justify-center"
+                  className="bg-surface hover:bg-surface-raised border border-dashed border-edge-strong hover:border-neon-indigo/30 rounded-xl h-36 p-4 cursor-pointer transition-all flex items-center justify-center hover:shadow-card-hover"
                 >
-                  <span className="text-gray-600 font-medium text-sm flex items-center gap-1">
+                  <span className="text-content-muted font-medium text-sm flex items-center gap-1">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"

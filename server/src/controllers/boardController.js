@@ -13,12 +13,35 @@ const updateBoardSchema = z.object({
 
 export async function getBoards(req, res, next) {
   try {
+    const now = new Date();
+    const in5Days = new Date(now);
+    in5Days.setDate(in5Days.getDate() + 5);
+
     const boards = await prisma.board.findMany({
       where: { ownerId: req.userId },
       orderBy: { createdAt: 'desc' },
+      include: {
+        lists: {
+          include: {
+            cards: { select: { dueDate: true } },
+          },
+        },
+      },
     });
 
-    res.json({ data: boards });
+    const data = boards.map((board) => {
+      const allCards = board.lists.flatMap((l) => l.cards);
+      const stats = {
+        listCount: board.lists.length,
+        totalCards: allCards.length,
+        overdue: allCards.filter((c) => c.dueDate && new Date(c.dueDate) < now).length,
+        dueSoon: allCards.filter((c) => c.dueDate && new Date(c.dueDate) >= now && new Date(c.dueDate) <= in5Days).length,
+      };
+      const { lists, ...boardData } = board;
+      return { ...boardData, stats };
+    });
+
+    res.json({ data });
   } catch (error) {
     next(error);
   }

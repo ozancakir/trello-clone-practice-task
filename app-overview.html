@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trello Clone — App Overview</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0a0f;--surface:#12121a;--card:#1a1a26;--border:#2a2a3a;
+    --text:#e0e0ee;--muted:#8888aa;--accent:#6366f1;--cyan:#22d3ee;
+    --green:#34d399;--yellow:#facc15;--red:#f87171;--purple:#a78bfa;
+    --gradient:linear-gradient(135deg,#6366f1,#22d3ee);
+  }
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+  .glow{position:fixed;width:600px;height:600px;border-radius:50%;filter:blur(120px);opacity:.08;pointer-events:none;z-index:0}
+  .glow-1{top:-200px;left:-100px;background:#6366f1}
+  .glow-2{bottom:-200px;right:-100px;background:#22d3ee}
+  header{position:sticky;top:0;z-index:10;background:rgba(10,10,15,.75);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:1.4rem;font-weight:700;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .badge{display:inline-block;padding:.2rem .6rem;border-radius:999px;font-size:.7rem;font-weight:600;letter-spacing:.03em}
+  .badge-accent{background:rgba(99,102,241,.15);color:#818cf8;border:1px solid rgba(99,102,241,.3)}
+  .badge-cyan{background:rgba(34,211,238,.12);color:#22d3ee;border:1px solid rgba(34,211,238,.25)}
+  .badge-green{background:rgba(52,211,153,.12);color:#34d399;border:1px solid rgba(52,211,153,.25)}
+  .badge-yellow{background:rgba(250,204,21,.12);color:#facc15;border:1px solid rgba(250,204,21,.25)}
+  .badge-red{background:rgba(248,113,113,.12);color:#f87171;border:1px solid rgba(248,113,113,.25)}
+  .badge-purple{background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.25)}
+  nav{display:flex;gap:.5rem}
+  nav a{color:var(--muted);text-decoration:none;padding:.4rem .8rem;border-radius:8px;font-size:.85rem;transition:all .2s}
+  nav a:hover,nav a.active{color:var(--text);background:var(--card)}
+  main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:2rem}
+  section{margin-bottom:3rem}
+  section h2{font-size:1.6rem;font-weight:700;margin-bottom:.3rem;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  section .subtitle{color:var(--muted);font-size:.9rem;margin-bottom:1.5rem}
+  .grid{display:grid;gap:1rem}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;transition:box-shadow .25s,border-color .25s}
+  .card:hover{border-color:rgba(99,102,241,.4);box-shadow:0 0 20px rgba(99,102,241,.08)}
+  .card h3{font-size:1rem;font-weight:600;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+  .card p{color:var(--muted);font-size:.85rem;line-height:1.5}
+  .icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+  .icon-indigo{background:rgba(99,102,241,.15);color:#818cf8}
+  .icon-cyan{background:rgba(34,211,238,.12);color:#22d3ee}
+  .icon-green{background:rgba(52,211,153,.12);color:#34d399}
+  .icon-yellow{background:rgba(250,204,21,.12);color:#facc15}
+  .icon-red{background:rgba(248,113,113,.12);color:#f87171}
+  .icon-purple{background:rgba(167,139,250,.12);color:#a78bfa}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  table th{text-align:left;color:var(--muted);font-weight:500;padding:.6rem 1rem;border-bottom:1px solid var(--border)}
+  table td{padding:.6rem 1rem;border-bottom:1px solid rgba(42,42,58,.5)}
+  .tech-stack{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+  .diagram{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;font-family:'Fira Code','SF Mono',monospace;font-size:.78rem;line-height:1.7;color:var(--muted);overflow-x:auto;white-space:pre}
+  .diagram .hl{color:#818cf8}
+  .diagram .cy{color:#22d3ee}
+  .diagram .gr{color:#34d399}
+  .diagram .yl{color:#facc15}
+  .progress-bar{height:6px;background:var(--surface);border-radius:3px;overflow:hidden;margin-top:.4rem}
+  .progress-bar .fill{height:100%;border-radius:3px;background:var(--gradient)}
+  .tab-group{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:1px solid var(--border)}
+  .tab-btn{background:none;border:none;color:var(--muted);padding:.6rem 1.2rem;font-size:.85rem;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+  .tab-content{display:none}
+  .tab-content.active{display:block}
+  .stat-row{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;flex:1;min-width:140px;text-align:center}
+  .stat .num{font-size:1.8rem;font-weight:700;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .stat .label{color:var(--muted);font-size:.75rem;margin-top:.2rem}
+</style>
+</head>
+<body>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<header>
+  <h1>Trello Clone — Overview</h1>
+  <nav>
+    <a href="#product" class="active" onclick="switchTab('product')">Product</a>
+    <a href="#architecture" onclick="switchTab('architecture')">Architecture</a>
+    <a href="#tests" onclick="switchTab('tests')">Tests</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= PRODUCT ================= -->
+<div id="tab-product" class="tab-content active">
+
+  <section>
+    <h2>Product Features</h2>
+    <p class="subtitle">A full-featured project management board inspired by Trello</p>
+
+    <div class="stat-row">
+      <div class="stat"><div class="num">7</div><div class="label">Core Modules</div></div>
+      <div class="stat"><div class="num">6</div><div class="label">DB Models</div></div>
+      <div class="stat"><div class="num">15+</div><div class="label">API Endpoints</div></div>
+      <div class="stat"><div class="num">DnD</div><div class="label">Drag &amp; Drop</div></div>
+    </div>
+
+    <div class="grid grid-2">
+
+      <div class="card">
+        <h3><span class="icon icon-indigo">🔐</span> Authentication</h3>
+        <p>Register &amp; login with email/password. JWT access tokens (15 min) stored in memory, refresh tokens (7 days) in httpOnly cookies. Auto token refresh via Axios interceptors. Protected routes redirect unauthenticated users.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="icon icon-cyan">📋</span> Boards</h3>
+        <p>Create boards with custom titles and colors. Dashboard shows all user boards. Update or delete boards with cascading cleanup. New users get seeded demo boards with sample data.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="icon icon-green">📑</span> Lists</h3>
+        <p>Create, rename, reorder, and delete lists within boards. Float-based positioning enables efficient drag-and-drop reordering without full re-indexing. Horizontal scroll for many lists.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="icon icon-yellow">🗂️</span> Cards</h3>
+        <p>Add cards to lists with titles, descriptions, and due dates. Move cards between lists via drag-and-drop. Card detail modal for full editing. Card tiles show metadata badges.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="icon icon-purple">🏷️</span> Labels</h3>
+        <p>Add colored labels (green, yellow, orange, red, purple, blue) to cards. Labels display as badges on card tiles and in detail modal. Create and delete labels freely.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="icon icon-red">✅</span> Checklists</h3>
+        <p>Multiple checklists per card, each with sub-items. Toggle item completion, delete items or entire checklists. Track progress on complex tasks directly within cards.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="icon icon-cyan">📅</span> Due Dates</h3>
+        <p>Optional due dates on cards with color-coded badges — visual indicators for upcoming and overdue deadlines. Set or clear via date picker in the card modal.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="icon icon-indigo">🔀</span> Drag &amp; Drop</h3>
+        <p>Powered by @hello-pangea/dnd. Drag cards within and between lists, reorder lists on the board. Optimistic UI updates with server rollback on error.</p>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- ================= ARCHITECTURE ================= -->
+<div id="tab-architecture" class="tab-content">
+
+  <section>
+    <h2>Architecture &amp; Tech</h2>
+    <p class="subtitle">Modern full-stack JavaScript with clear separation of concerns</p>
+
+    <div class="grid grid-2" style="margin-bottom:1.5rem">
+      <div class="card">
+        <h3><span class="icon icon-cyan">⚛️</span> Frontend</h3>
+        <div class="tech-stack">
+          <span class="badge badge-cyan">React 18</span>
+          <span class="badge badge-yellow">Vite 5</span>
+          <span class="badge badge-accent">Tailwind CSS 3</span>
+          <span class="badge badge-purple">React Router 6</span>
+          <span class="badge badge-green">Axios</span>
+          <span class="badge badge-red">react-hot-toast</span>
+          <span class="badge badge-cyan">@hello-pangea/dnd</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="icon icon-green">🖥️</span> Backend</h3>
+        <div class="tech-stack">
+          <span class="badge badge-green">Node.js</span>
+          <span class="badge badge-accent">Express 4</span>
+          <span class="badge badge-purple">Prisma 6</span>
+          <span class="badge badge-cyan">PostgreSQL</span>
+          <span class="badge badge-yellow">JWT</span>
+          <span class="badge badge-red">Zod</span>
+          <span class="badge badge-green">bcryptjs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram">
+<span class="hl">┌─────────────────────────────────────────────────────────────────────┐</span>
+<span class="hl">│                          CLIENT  (port 5173)                        │</span>
+<span class="hl">│                                                                     │</span>
+<span class="hl">│   React 18 + Vite 5  ·  Tailwind CSS  ·  React Router 6            │</span>
+<span class="hl">│                                                                     │</span>
+<span class="hl">│   AuthContext ──→ Axios interceptors ──→ Auto token refresh         │</span>
+<span class="hl">│   @hello-pangea/dnd ──→ Optimistic DnD with rollback               │</span>
+<span class="hl">└──────────────────────────────┬──────────────────────────────────────┘</span>
+                               │  <span class="cy">HTTP + httpOnly cookie</span>
+                               ▼
+<span class="gr">┌─────────────────────────────────────────────────────────────────────┐</span>
+<span class="gr">│                        API SERVER  (port 4000)                      │</span>
+<span class="gr">│                                                                     │</span>
+<span class="gr">│   Express 4  ·  JWT auth middleware  ·  Zod validation              │</span>
+<span class="gr">│                                                                     │</span>
+<span class="gr">│   /api/auth/*          → register, login, refresh, logout          │</span>
+<span class="gr">│   /api/boards/*        → CRUD boards                               │</span>
+<span class="gr">│   /api/boards/:id/lists/* → CRUD lists                             │</span>
+<span class="gr">│   /api/lists/:id/cards/*  → CRUD cards                             │</span>
+<span class="gr">│   /api/cards/:id/*     → labels, checklists, items                 │</span>
+<span class="gr">└──────────────────────────────┬──────────────────────────────────────┘</span>
+                               │  <span class="cy">Prisma ORM</span>
+                               ▼
+<span class="yl">┌─────────────────────────────────────────────────────────────────────┐</span>
+<span class="yl">│                        PostgreSQL                                   │</span>
+<span class="yl">│                                                                     │</span>
+<span class="yl">│   User ──┐                                                         │</span>
+<span class="yl">│          ├──→ Board ──→ List ──→ Card ──→ Label                    │</span>
+<span class="yl">│          │                         └──→ Checklist ──→ ChecklistItem │</span>
+<span class="yl">│          │    (cascade delete throughout)                           │</span>
+<span class="yl">└─────────────────────────────────────────────────────────────────────┘</span></div>
+
+    <h3 style="margin:1.5rem 0 .8rem;font-size:1.1rem">Auth Flow</h3>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3><span class="badge badge-green">1</span> Register / Login</h3>
+        <p>POST credentials → server hashes password (bcrypt), returns JWT access token + sets httpOnly refresh cookie.</p>
+      </div>
+      <div class="card">
+        <h3><span class="badge badge-cyan">2</span> Authenticated Requests</h3>
+        <p>Axios interceptor attaches Bearer token to every request. Access token lives in React state only (XSS-safe).</p>
+      </div>
+      <div class="card">
+        <h3><span class="badge badge-purple">3</span> Token Refresh</h3>
+        <p>On 401, interceptor calls /auth/refresh with cookie. Failed requests queue and retry after new token arrives.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:1.5rem 0 .8rem;font-size:1.1rem">Key Design Decisions</h3>
+    <table>
+      <tr><th>Decision</th><th>Rationale</th></tr>
+      <tr><td>Access token in memory</td><td>Prevents XSS — no localStorage exposure</td></tr>
+      <tr><td>Refresh token in httpOnly cookie</td><td>JS can't access it, mitigates token theft</td></tr>
+      <tr><td>Float-based positions</td><td>Avoids O(n) re-index on every drag operation</td></tr>
+      <tr><td>@hello-pangea/dnd</td><td>Maintained fork of react-beautiful-dnd</td></tr>
+      <tr><td>Zod validation</td><td>Runtime type safety on API request bodies</td></tr>
+      <tr><td>Cascade deletes in Prisma</td><td>Ensures referential integrity on parent deletion</td></tr>
+    </table>
+  </section>
+</div>
+
+<!-- ================= TESTS ================= -->
+<div id="tab-tests" class="tab-content">
+
+  <section>
+    <h2>Test Coverage</h2>
+    <p class="subtitle">Three layers of testing: unit, integration, and end-to-end</p>
+
+    <div class="stat-row">
+      <div class="stat"><div class="num">3</div><div class="label">Test Layers</div></div>
+      <div class="stat"><div class="num">5</div><div class="label">Server Suites</div></div>
+      <div class="stat"><div class="num">5</div><div class="label">Client Suites</div></div>
+      <div class="stat"><div class="num">4</div><div class="label">E2E Specs</div></div>
+    </div>
+
+    <div class="grid grid-3" style="margin-bottom:1.5rem">
+      <div class="card">
+        <h3><span class="icon icon-green">🧪</span> Server — Jest</h3>
+        <p>Integration tests with Supertest hitting real DB. Covers auth, boards, lists, cards (labels, checklists, items), and JWT middleware. DB reset between runs.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon icon-cyan">⚛️</span> Client — Vitest</h3>
+        <p>Component tests with React Testing Library. Mocked API calls isolate UI logic. Covers AuthContext, BoardCard, BoardView, CardModal, DueDateBadge.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon icon-purple">🎭</span> E2E — Playwright</h3>
+        <p>Full browser workflows: register → login → create board → manage lists/cards → labels &amp; checklists. HTML reporter with screenshots on failure.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:0 0 .8rem;font-size:1.1rem">Server Test Suites</h3>
+    <table>
+      <tr><th>Suite</th><th>File</th><th>Coverage</th></tr>
+      <tr><td><span class="badge badge-green">AUTH</span></td><td>auth.test.js</td><td>Register, login, refresh, logout, validation</td></tr>
+      <tr><td><span class="badge badge-cyan">BOARDS</span></td><td>boards.test.js</td><td>CRUD, user isolation, nested data, cascade delete</td></tr>
+      <tr><td><span class="badge badge-yellow">CARDS</span></td><td>cards.test.js</td><td>CRUD, move between lists, labels, checklists, items</td></tr>
+      <tr><td><span class="badge badge-purple">LISTS</span></td><td>lists.test.js</td><td>CRUD, positioning, ordering</td></tr>
+      <tr><td><span class="badge badge-red">MIDDLEWARE</span></td><td>middleware.test.js</td><td>JWT validation, 401 responses</td></tr>
+    </table>
+
+    <h3 style="margin:1.5rem 0 .8rem;font-size:1.1rem">Client Test Suites</h3>
+    <table>
+      <tr><th>Suite</th><th>File</th><th>Coverage</th></tr>
+      <tr><td><span class="badge badge-accent">AUTH CTX</span></td><td>AuthContext.test.jsx</td><td>Provider, login/register/logout, token refresh</td></tr>
+      <tr><td><span class="badge badge-cyan">BOARD CARD</span></td><td>BoardCard.test.jsx</td><td>Render, navigation, delete confirmation</td></tr>
+      <tr><td><span class="badge badge-green">BOARD VIEW</span></td><td>BoardView.test.jsx</td><td>Lists, DnD, add list, delete</td></tr>
+      <tr><td><span class="badge badge-yellow">CARD MODAL</span></td><td>CardModal.test.jsx</td><td>Edit fields, due dates, labels, checklists, keyboard shortcuts</td></tr>
+      <tr><td><span class="badge badge-purple">DUE DATE</span></td><td>DueDateBadge.test.jsx</td><td>Formatting, color coding, null handling</td></tr>
+    </table>
+
+    <h3 style="margin:1.5rem 0 .8rem;font-size:1.1rem">E2E Specs</h3>
+    <table>
+      <tr><th>Spec</th><th>File</th><th>Workflow</th></tr>
+      <tr><td><span class="badge badge-green">AUTH</span></td><td>auth.spec.ts</td><td>Register → login → logout → protected route redirect</td></tr>
+      <tr><td><span class="badge badge-cyan">BOARDS</span></td><td>boards.spec.ts</td><td>Create → view all → edit title/color → delete</td></tr>
+      <tr><td><span class="badge badge-yellow">LISTS/CARDS</span></td><td>lists-cards.spec.ts</td><td>Add list → rename → add card → delete cascade</td></tr>
+      <tr><td><span class="badge badge-purple">CARD DETAIL</span></td><td>card-detail.spec.ts</td><td>Open modal → edit → labels → checklists → items</td></tr>
+    </table>
+
+    <h3 style="margin:1.5rem 0 .8rem;font-size:1.1rem">Testing Tools</h3>
+    <div class="tech-stack">
+      <span class="badge badge-green">Jest 29</span>
+      <span class="badge badge-cyan">Supertest 7</span>
+      <span class="badge badge-accent">Vitest 1</span>
+      <span class="badge badge-purple">Playwright 1.40</span>
+      <span class="badge badge-yellow">React Testing Library 14</span>
+      <span class="badge badge-red">jsdom 23</span>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<script>
+function switchTab(name){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelector('nav a[href="#'+name+'"]').classList.add('active');
+}
+</script>
+</body>
+</html>

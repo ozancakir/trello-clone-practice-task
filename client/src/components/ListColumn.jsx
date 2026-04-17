@@ -82,10 +82,9 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
           <div
             ref={provided.innerRef}
             {...provided.draggableProps}
-            className={`bg-gray-100 rounded-xl w-72 flex-shrink-0 flex flex-col max-h-full shadow-sm
-              ${snapshot.isDragging ? 'shadow-xl rotate-1' : ''}`}
+            className={`bg-surface border border-edge rounded-xl w-72 flex-shrink-0 flex flex-col max-h-full shadow-card
+              ${snapshot.isDragging ? 'shadow-card-hover rotate-1 border-neon-indigo/30' : ''}`}
           >
-            {/* List header */}
             <div
               {...provided.dragHandleProps}
               className="flex items-center justify-between px-3 py-2.5 cursor-grab"
@@ -104,12 +103,12 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
                       setEditingTitle(false);
                     }
                   }}
-                  className="flex-1 font-semibold text-sm border-2 border-blue-400 rounded px-1.5 py-0.5 outline-none bg-white"
+                  className="flex-1 font-semibold themed-input px-1.5 py-0.5 border-neon-indigo/50"
                 />
               ) : (
                 <h3
                   onClick={() => setEditingTitle(true)}
-                  className="flex-1 font-semibold text-sm text-gray-800 cursor-pointer hover:bg-gray-200 rounded px-1.5 py-0.5 truncate"
+                  className="flex-1 font-semibold text-sm text-content cursor-pointer hover-bg rounded px-1.5 py-0.5 truncate"
                 >
                   {list.title}
                 </h3>
@@ -117,7 +116,7 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
 
               <button
                 onClick={handleDeleteList}
-                className="ml-2 text-gray-400 hover:text-red-500 transition-colors p-1 rounded hover:bg-gray-200"
+                className="ml-2 text-content-faint hover:text-neon-red transition-colors p-1 rounded hover-bg"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -130,14 +129,13 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
               </button>
             </div>
 
-            {/* Cards */}
             <Droppable droppableId={list.id} type="CARD">
               {(droppableProvided, droppableSnapshot) => (
                 <div
                   ref={droppableProvided.innerRef}
                   {...droppableProvided.droppableProps}
                   className={`flex-1 overflow-y-auto px-2 pb-1 min-h-[4px] transition-colors rounded-lg mx-1 ${
-                    droppableSnapshot.isDraggingOver ? 'bg-blue-50' : ''
+                    droppableSnapshot.isDraggingOver ? 'bg-neon-indigo/[0.06]' : ''
                   }`}
                 >
                   {(list.cards || []).map((card, cardIndex) => (
@@ -153,7 +151,6 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
               )}
             </Droppable>
 
-            {/* Add card */}
             <div className="px-2 pb-2 pt-1">
               {addingCard ? (
                 <div>
@@ -173,12 +170,12 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
                     }}
                     placeholder="Enter a title for this card..."
                     rows={2}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-400 resize-none shadow-sm"
+                    className="w-full themed-input py-2 resize-none"
                   />
                   <div className="flex gap-2 mt-1.5">
                     <button
                       onClick={handleAddCard}
-                      className="bg-blue-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-blue-700 transition-colors"
+                      className="bg-gradient-to-r from-neon-indigo to-neon-cyan text-white px-3 py-1.5 rounded-lg text-sm font-semibold hover:shadow-neon transition-all"
                     >
                       Add card
                     </button>
@@ -187,7 +184,7 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
                         setAddingCard(false);
                         setNewCardTitle('');
                       }}
-                      className="text-gray-500 hover:text-gray-700 p-1.5"
+                      className="text-content-muted hover:text-content-secondary p-1.5 transition-colors"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -198,7 +195,7 @@ export default function ListColumn({ list, index, boardId, onListUpdate, onListD
               ) : (
                 <button
                   onClick={() => setAddingCard(true)}
-                  className="w-full text-left text-sm text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-lg px-3 py-2 transition-colors flex items-center gap-1"
+                  className="w-full text-left text-sm text-content-muted hover:text-content-secondary hover-bg rounded-lg px-3 py-2 transition-colors flex items-center gap-1"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />

@@ -12,11 +12,11 @@ export default function DueDateBadge({ date }) {
   let className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ';
 
   if (diffDays < 0) {
-    className += 'bg-red-500 text-white';
+    className += 'bg-neon-red/20 text-neon-red border border-neon-red/30';
   } else if (diffDays === 0) {
-    className += 'bg-yellow-400 text-gray-900';
+    className += 'bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/30';
   } else {
-    className += 'bg-gray-200 text-gray-700';
+    className += 'bg-surface-raised text-content-muted border border-edge';
   }
 
   const formatted = dueDate.toLocaleDateString('en-US', {
